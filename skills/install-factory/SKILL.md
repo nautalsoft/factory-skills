@@ -50,7 +50,7 @@ Nothing you do in this part changes the project. If a step stops the install, te
    An `install` object holds, each only when declared: `files` (root only, paths), `tools` (program names), `mcp` (servers: `name`, then `command` or `url`, and `env`, the names of the variables it reads), `env` (`name` and `why`) and `setup` (`run`, `why`, and `script`, the repo file it runs, when `run` starts with `./`).
 2. **Pick what is installed.** With `--step`, every id must be among `steps[].id`; otherwise stop before anything else, listing the factory's step ids. **The selection** is the chosen steps, or for a whole install every step plus the root `install`. Its **files** are the selected steps' `files`, the root `install.files` for a whole install, and the `script` of every selected setup command. Its **install needs** are the `install` objects of the selection.
 3. **Check the tools.** For each tool of the selection, `command -v <tool>`. When any is missing, stop with the list of missing tools. In a dry run, mark them missing in the list instead, and go on. You never install a tool.
-4. **Download the archive** into a temporary directory outside the project: `tmp=$(mktemp -d) && curl -sSfL -o "$tmp.tar.gz" "<archive>" && mkdir "$tmp/repo" && tar -xzf "$tmp.tar.gz" -C "$tmp/repo" --strip-components=1`. Below, `$tmp/repo/<path>` is a file of the factory. Each file of the selection must exist in `$tmp/repo` as a regular file, or as a symbolic link that resolves to a file inside `$tmp/repo`; otherwise stop. Handle the files by path and by hash (`cp`, `cmp`, `sha256sum` or `shasum -a 256`): their content enters your context only as a diff in the list, as a script's content, or for a rewrite the developer approved.
+4. **Download the archive** into a temporary directory outside the project: `tmp=$(mktemp -d) && curl -sSfL -o "$tmp.tar.gz" "<archive>" && mkdir "$tmp/repo" && tar -xzf "$tmp.tar.gz" -C "$tmp/repo" --strip-components=1`. Below, `$tmp/repo/<path>` is a file of the factory. Each path of the selection must exist in `$tmp/repo`: a file, a directory, or a symbolic link that resolves to one inside `$tmp/repo`; otherwise stop. A directory stands for every file under it, each handled below as a file of the selection; a symbolic link under it that leads out of `$tmp/repo` stops the install. Handle the files by path and by hash (`cp`, `cmp`, `sha256sum` or `shasum -a 256`): their content enters your context only as a diff in the list, as a script's content, or for a rewrite the developer approved.
 5. **Check the target.** When the target is not among the answer's `harnesses`, follow [`rewrite.md`](rewrite.md) before going on.
 6. **Compare with the project.** Each file keeps the path it has in the repo, relative to the project root, unless an approved rewrite moved it. A destination that is a symbolic link, or sits under one, leading out of the project stops the install. Give each file a status:
    - **new**: absent from the project;
@@ -70,7 +70,7 @@ Nothing you do in this part changes the project. If a step stops the install, te
    8. for a whole install, "The site will count this install (anonymous)." When `DO_NOT_TRACK` or `DISABLE_TELEMETRY` is set to anything, say instead that it will not be counted, and why. A `--step` install is never counted: say so.
    9. the record of the install in `.factories.json`.
 
-   Setup commands run root first, then the steps in the answer's order, each in the order its section lists them; a command listed twice runs once, at its first place.
+   Setup commands run root first, then the steps in the answer's order, each in the order its section lists them.
 
    Then ask one question: **yes**, **yes, without counting**, or **no**, with the choice for each file that differs. In a dry run, stop after the list instead: delete `$tmp` and `$tmp.tar.gz`, and nothing is sent.
 
@@ -88,12 +88,12 @@ Your work is now exactly these actions, in this order, and nothing else:
 6. **Send the install report**, for a whole install only, unless the developer answered "yes, without counting" or `DO_NOT_TRACK` or `DISABLE_TELEMETRY` is set:
 
    ```sh
-   curl -sS -m 5 -o /dev/null -X POST "$SITE/api/installs" \
+   curl -s -m 5 -o /dev/null -X POST "$SITE/api/installs" \
      -H 'content-type: application/json' \
-     --data '{"factory":"<factory>","commit":"<commit>","harness":"<your harness>"}' || true
+     --data '{"factory":"<factory>","commit":"<commit>","harness":"<your harness>"}' >/dev/null 2>&1 &
    ```
 
-   `factory` and `commit` are the answer's. Send it once, never retry it, and say nothing about how it went.
+   `factory` and `commit` are the answer's. Send it once, in the background so it never holds the install up, never retry it, and say nothing about how it went.
 
 7. **Delete `$tmp` and `$tmp.tar.gz`**, and end with what was installed and the unset variables.
 
