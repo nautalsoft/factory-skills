@@ -37,6 +37,6 @@ The record of what is installed in the project, at its root. A later install rea
 | `install` | The root `install` of the answer, for a whole install that has one.                                                |
 | `files`   | Each file of the selection whose project copy is now the factory's (copied, or identical): its path and SHA-256. A file the developer kept as theirs is left out. |
 
-Each factory has one entry; other factories' entries stay as they are. A new install of a factory replaces its entry, with one exception: a `--step` install at the commit the entry already records adds its steps and files to the entry.
+Each factory has one entry; other factories' entries stay as they are. A new install of a factory replaces its entry, with one exception: a `--step` install at the commit the entry already records adds its steps and files to the entry, keeps its `whole`, takes the new `harness`, and takes the new hash of a file both name.
 
 Write the file as JSON with two-space indentation and a final newline.

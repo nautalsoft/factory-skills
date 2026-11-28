@@ -5,10 +5,10 @@ Two skills for [AI Software Factory](https://ai-software-factory.vercel.app), th
 ## Add them
 
 ```sh
-npx skills add nautalsoft/factory-skills@<tag>
+npx skills add nautalsoft/factory-skills@v1.0.0
 ```
 
-Take the tag a listing's Install section shows: it is the release the site vouches for.
+Replace `v1.0.0` with the tag a listing's Install section shows: it is the release the site vouches for.
 
 ## `install-factory`
 
@@ -16,7 +16,7 @@ Installs a factory, or only some of its steps, in your project:
 
 > Use install-factory to install owner/repo@commit
 
-Copy that sentence from the listing: it pins the commit you read. The skill gets the factory from the site at that commit, and shows you one list of everything the install will do: the files and where they go, the tools it checks, the MCP servers it adds to the project's config, the environment variables the factory reads (by name), the setup commands with their reason, the steps' permissions, and whether the site will count the install. It waits for your yes, copies the files without reading them, runs the setup commands exactly as listed, and stops at the first failure or anything not on the list. It never asks for, reads or writes a key.
+Copy that sentence from the listing: it pins the commit you read. The skill gets the factory from the site at that commit, and shows you one list of everything the install will do: the files and where they go, the tools it checks, the MCP servers it adds to the project's config, the environment variables the factory reads (by name), the setup commands with their reason, the steps' permissions, and whether the site will count the install. It waits for your yes, copies the files as they are, runs the setup commands exactly as listed, and stops at the first failure or anything not on the list. It never asks for, reads or writes a key.
 
 Ask in plain words or with flags:
 
