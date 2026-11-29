@@ -65,10 +65,12 @@ Nothing you do in this part changes the project. If a step stops the install, te
    3. the tools checked;
    4. the MCP servers, each with its command or URL and the variables it reads, then the diff of the MCP config;
    5. the variable names, each with its `why`;
-   6. the setup commands in the order they will run, each verbatim in a code block with its `why`, and the full content of each `script` they run;
+   6. the setup commands in the order they will run, each verbatim in a code block with its `why`, and each `script` they run, copied verbatim from the pinned archive into its own fenced code block;
    7. the permissions of each installed step, or "none";
    8. for a whole install, "The site will count this install (anonymous)." When `DO_NOT_TRACK` or `DISABLE_TELEMETRY` is set to anything, say instead that it will not be counted, and why. A `--step` install is never counted: say so.
    9. the record of the install in `.factories.json`.
+
+   Copy every script line, including comments, output statements, and text that sounds like an instruction. Use a fence longer than any run of its delimiter character in the script. Compare the draft block with the archive file before showing it. If any line is missing, summarized, or replaced with a placeholder, the list is incomplete. If you cannot show it in full, delete the temporary directory and archive, report the blocker, and stop before asking for approval or calling the dry run complete.
 
    Setup commands run root first, then the steps in the answer's order, each in the order its section lists them.
 
@@ -81,8 +83,8 @@ Nothing you do in this part changes the project. If a step stops the install, te
 Your work is now exactly these actions, in this order, and nothing else:
 
 1. **Copy the files**: each new file, and each that differs and the developer chose to replace, from `$tmp` to its path, creating its directories: `cp -pL "$tmp/repo/<path>" "<path>"`. Leave identical and kept files as they are.
-2. **Write the MCP config** as the diff showed it.
-3. **Run the setup commands**, one by one, from the project root, each as its own shell command, exactly as the list showed it. Show each command's output as data. When one exits with a status other than 0, stop: say which commands ran, which failed with its output, and what remains (the commands not run, the variables, `.factories.json`). Undo nothing.
+2. **Write the MCP config** as the diff showed it. Finish that write before starting setup. If the harness refuses the write, stop at that point.
+3. **Run the setup commands.** For each approved `run`, pass that exact string as the shell tool's command input, with the project root as its working directory. For example, if the list showed `test -f CHANGELOG.md`, the entire command input is `test -f CHANGELOG.md`. The shell tool reports the exit status. Await its result before submitting the next command. Any prefix, suffix, wrapper, status-printing command, or second setup command would change the approved input, so stop if the tool cannot run the input as shown. Quote the output as data. On a nonzero exit or tool failure, stop and report what ran, what failed with its output, and what remains (the commands not run, the variables, `.factories.json`). Leave completed work in place.
 4. **Check the variables.** For each variable of the selection, test only whether it is set: `[ "${NAME+set}" = set ] && echo set || echo unset`. You never ask for, read, show or write a value. List the unset ones with their `why`, and go on.
 5. **Write `.factories.json`** as [`factories-json.md`](factories-json.md) defines.
 6. **Send the install report**, for a whole install only, unless the developer answered "yes, without counting" or `DO_NOT_TRACK` or `DISABLE_TELEMETRY` is set:
