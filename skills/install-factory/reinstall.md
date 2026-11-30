@@ -4,7 +4,7 @@ When `.factories.json` already records the factory ([`factories-json.md`](factor
 
 ## Files
 
-A recorded file whose SHA-256 in the project differs from the one `.factories.json` holds was **edited by the developer** since the install. Its status is _edited by you_, with the diff against the factory's file and _keep mine_ as the default, whatever the factory's file holds.
+A recorded file whose SHA-256 in the project differs from the one `.factories.json` holds was **edited by the developer** since the install. Its status is _edited by you_, with the diff against the factory's file and _keep mine_ as the default, whatever the factory's file holds. For an edited setup script, offer the archive copy shown in the list or cancellation, as in step 6 of the skill.
 
 A recorded file the new selection no longer names is _no longer in the factory_: list it with that status. It stays in the project, and leaves the record.
 
